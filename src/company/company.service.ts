@@ -1,33 +1,35 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { DataSource } from "typeorm";
+import { DataSource, Repository } from "typeorm";
 import { Company } from "./company.entity";
 import { CreateCompanyDto } from "./dto/create-company.dto";
 import { UpdateCompanyDto } from "./dto/update-company.dto";
+import { InjectRepository } from "@nestjs/typeorm";
 
 @Injectable()
 export class CompanyService {
   constructor(
-    @Inject("DATA_SOURCE")
-    private readonly datasource: DataSource
+    @InjectRepository(Company)
+    private readonly companyRepo: Repository<Company>
   ) {}
 
   async findAll() {
-    return await this.datasource.getRepository(Company).find();
+    return await this.companyRepo.find();
   }
 
   async findOne(id: string) {
-    return await this.datasource.getRepository(Company).findOneBy({ id });
+    return await this.companyRepo.findOneBy({ id });
   }
 
-  async create(company: CreateCompanyDto) {
-    return await this.datasource.getRepository(Company).save(company);
+  async create(dto: CreateCompanyDto) {
+    const newCompany = this.companyRepo.create({...dto});
+    return await this.companyRepo.save(newCompany);
   }
 
-  async update(id: string, company: UpdateCompanyDto) {
-    return await this.datasource.getRepository(Company).update({ id }, company);
+  async update(id: string, dto: UpdateCompanyDto) {
+    return await this.companyRepo.update({ id }, {...dto});
   }
 
   async delete(id: string) {
-    return await this.datasource.getRepository(Company).delete({ id });
+    return await this.companyRepo.delete({ id });
   }
 }

@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule } from 'src/database/database.module';
 import { SellerService } from './seller.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Seller } from './seller.entity';
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [TypeOrmModule.forFeature([Seller])],
   providers: [SellerService],
 })
 export class SellerModule {}

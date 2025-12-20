@@ -1,36 +1,35 @@
-import { DataSource } from "typeorm";
+import {Repository } from "typeorm";
 import { Client } from "./client.entity";
 import { CreateClientDto } from "./dto/create-client.dto";
 import { UpdateClientDto } from "./dto/update-client.dto";
-import { Inject } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
 
 export class ClientService {
   constructor(
-    @Inject("DATA_SOURCE")
-    private readonly datasource: DataSource
+   @InjectRepository(Client)
+    private readonly clientRepo: Repository<Client>
   ) {}
 
   async findAll() {
-    return await this.datasource
-      .getRepository(Client)
+    return await this.clientRepo
       .createQueryBuilder("client")
       .leftJoinAndSelect("client.sales", "sale")
       .getMany();
   }
 
   async findOne(id: string) {
-    return this.datasource.getRepository(Client).findOneBy({ id });
+    return this.clientRepo.findOneBy({ id });
   }
 
   async create(client: CreateClientDto) {
-    return await this.datasource.getRepository(Client).save(client);
+    return await this.clientRepo.save(client);
   }
 
   async update(id: string, client: UpdateClientDto) {
-    return await this.datasource.getRepository(Client).update({ id }, client);
+    return await this.clientRepo.update({ id }, client);
   }
 
   async delete(id: string) {
-    return await this.datasource.getRepository(Client).delete({ id });
+    return await this.clientRepo.delete({ id });
   }
 }

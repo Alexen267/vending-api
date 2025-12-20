@@ -1,17 +1,18 @@
 import { Type } from "class-transformer";
-import { IsNumber, IsString, IsUUID } from "class-validator";
+import { IsNumber, IsOptional, IsString, IsUUID } from "class-validator";
 
 export class CreateSaleDto {
   @IsString()
   payment: string;
 
   @IsString()
+  @IsOptional()
   status: string;
 
   @Type(() => Number)
   @IsNumber()
   total: number;
 
-  @IsUUID("4")
-  client: string;
+  @IsUUID()
+  clientId: string;
 }

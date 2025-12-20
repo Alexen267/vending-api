@@ -1,32 +1,32 @@
-import { DataSource } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { Seller } from './seller.entity';
 import { CreateSellerDto } from './dto/create-seller.dto';
 import { UpdateSellerDto } from './dto/update-seller.dto';
-import { Inject } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 
 export class SellerService {
   constructor(
-    @Inject('DATA_SOURCE')
-    private readonly datasource: DataSource,
+    @InjectRepository(Seller)
+    private readonly sellerRepo: Repository<Seller>,
   ) {}
 
   async findAll() {
-    return await this.datasource.getRepository(Seller).find();
+    return await this.sellerRepo.find();
   }
 
   async findOne(id: string) {
-    return await this.datasource.getRepository(Seller).findOneBy({ id });
+    return await this.sellerRepo.findOneBy({ id });
   }
 
   async create(seller: CreateSellerDto) {
-    return await this.datasource.getRepository(Seller).save(seller);
+    return await this.sellerRepo.save(seller);
   }
 
   async update(id: string, seller: UpdateSellerDto) {
-    return await this.datasource.getRepository(Seller).update({ id }, seller);
+    return await this.sellerRepo.update({ id }, seller);
   }
 
   async delete(id: string) {
-    return await this.datasource.getRepository(Seller).delete({ id });
+    return await this.sellerRepo.delete({ id });
   }
 }
