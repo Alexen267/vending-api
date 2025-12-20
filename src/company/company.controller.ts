@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  NotFoundException,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -37,7 +38,7 @@ export class CompanyController {
   @Patch(":id")
   update(
     @Param("id", new ParseUUIDPipe()) id: string,
-    @Body() company: CreateCompanyDto
+    @Body() company: CreateCompanyDto,
   ) {
     return this.companyService.update(id, company);
   }

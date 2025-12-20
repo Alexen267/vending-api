@@ -1,4 +1,4 @@
-import { IsOptional, IsString } from 'class-validator';
+import { IsOptional, IsString, IsUUID } from "class-validator";
 
 export class UpdateSellerDto {
   @IsString()
@@ -12,4 +12,8 @@ export class UpdateSellerDto {
   @IsString()
   @IsOptional()
   nif?: string;
+
+  @IsOptional()
+  @IsUUID()
+  companyId?: string;
 }

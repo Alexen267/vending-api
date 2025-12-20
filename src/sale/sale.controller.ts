@@ -23,7 +23,7 @@ export class SaleController {
 
   @Get(":id")
   findOne(@Param("id", new ParseUUIDPipe()) id: string) {
-    return this.saleService.findOne(id)
+    return this.saleService.findOne(id);
   }
 
   @Post()
@@ -34,7 +34,7 @@ export class SaleController {
   @Patch(":id")
   update(
     @Param("id", new ParseUUIDPipe()) id: string,
-    @Body() sale: UpdateSaleDto
+    @Body() sale: UpdateSaleDto,
   ) {
     return this.saleService.update(id, sale);
   }

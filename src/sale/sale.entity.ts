@@ -1,4 +1,5 @@
 import { Client } from "src/client/client.entity";
+import { Seller } from "src/seller/seller.entity";
 import {
   Column,
   CreateDateColumn,
@@ -12,7 +13,7 @@ export class Sale {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ type: "numeric", default: 0.0 })
+  @Column({ type: "decimal", default: 0 })
   total: number;
 
   @Column({ length: 150 })
@@ -21,8 +22,11 @@ export class Sale {
   @Column({ type: "enum", enum: ["active", "inactive"], default: "active" })
   status: string;
 
-  @ManyToOne(() => Client, (client) => client.sales)
+  @ManyToOne(() => Client, (client) => client.sales, { nullable: true })
   client: Client;
+
+  @ManyToOne(() => Seller, (seller) => seller.sales)
+  seller: Seller;
 
   @CreateDateColumn()
   createdAt: Date;

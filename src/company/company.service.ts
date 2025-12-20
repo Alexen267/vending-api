@@ -9,24 +9,31 @@ import { InjectRepository } from "@nestjs/typeorm";
 export class CompanyService {
   constructor(
     @InjectRepository(Company)
-    private readonly companyRepo: Repository<Company>
+    private readonly companyRepo: Repository<Company>,
   ) {}
 
   async findAll() {
-    return await this.companyRepo.find();
+    return await this.companyRepo
+      .createQueryBuilder("company")
+      .leftJoinAndSelect("company.sellers", "seller")
+      .getMany();
   }
 
   async findOne(id: string) {
-    return await this.companyRepo.findOneBy({ id });
+    return await this.companyRepo
+      .createQueryBuilder("company")
+      .leftJoinAndSelect("company.sellers", "seller")
+      .where("id = :id", { id })
+      .getOne();
   }
 
   async create(dto: CreateCompanyDto) {
-    const newCompany = this.companyRepo.create({...dto});
+    const newCompany = this.companyRepo.create({ ...dto });
     return await this.companyRepo.save(newCompany);
   }
 
   async update(id: string, dto: UpdateCompanyDto) {
-    return await this.companyRepo.update({ id }, {...dto});
+    return await this.companyRepo.update({ id }, { ...dto });
   }
 
   async delete(id: string) {

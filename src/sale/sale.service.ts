@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { DataSource, Repository } from "typeorm";
+import { Repository } from "typeorm";
 import { Sale } from "./sale.entity";
 import { CreateSaleDto } from "./dto/create-sale.dto";
 import { UpdateSaleDto } from "./dto/update-sale.dto";
@@ -13,11 +13,20 @@ export class SaleService {
   ) {}
 
   async findAll() {
-    return await this.saleRepo.find();
+    return await this.saleRepo
+      .createQueryBuilder("sale")
+      .leftJoinAndSelect("sale.seller", "seller")
+      .leftJoinAndSelect("sale.client", "client")
+      .getMany();
   }
 
   async findOne(id: string) {
-    return await this.saleRepo.findOneBy({ id });
+    return await this.saleRepo
+      .createQueryBuilder("sale")
+      .leftJoinAndSelect("sale.seller", "seller")
+      .leftJoinAndSelect("sale.client", "client")
+      .where("sale.id = :id", { id })
+      .getOne();
   }
 
   async create(dto: CreateSaleDto) {
@@ -25,13 +34,14 @@ export class SaleService {
       payment: dto.payment,
       status: dto.status,
       total: dto.total,
-      client: { id: dto.clientId },
+      client: dto.clientId ? { id: dto.clientId } : undefined,
+      seller: { id: dto.sellerId },
     });
     return await this.saleRepo.save(sale);
   }
 
-  async update(id: string, sale: UpdateSaleDto) {
-    return await this.saleRepo.update({ id }, sale);
+  async update(id: string, dto: UpdateSaleDto) {
+    return await this.saleRepo.update({ id }, { ...dto });
   }
 
   async delete(id: string) {

@@ -1,4 +1,4 @@
-import {Repository } from "typeorm";
+import { Repository } from "typeorm";
 import { Client } from "./client.entity";
 import { CreateClientDto } from "./dto/create-client.dto";
 import { UpdateClientDto } from "./dto/update-client.dto";
@@ -6,8 +6,8 @@ import { InjectRepository } from "@nestjs/typeorm";
 
 export class ClientService {
   constructor(
-   @InjectRepository(Client)
-    private readonly clientRepo: Repository<Client>
+    @InjectRepository(Client)
+    private readonly clientRepo: Repository<Client>,
   ) {}
 
   async findAll() {
@@ -21,7 +21,8 @@ export class ClientService {
     return this.clientRepo.findOneBy({ id });
   }
 
-  async create(client: CreateClientDto) {
+  async create(dto: CreateClientDto) {
+    const client = this.clientRepo.create(dto);
     return await this.clientRepo.save(client);
   }
 

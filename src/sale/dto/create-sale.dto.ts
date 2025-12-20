@@ -1,18 +1,32 @@
 import { Type } from "class-transformer";
-import { IsNumber, IsOptional, IsString, IsUUID } from "class-validator";
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from "class-validator";
 
 export class CreateSaleDto {
+  @IsNotEmpty()
   @IsString()
   payment: string;
 
   @IsString()
   @IsOptional()
-  status: string;
+  @IsEnum(["active", "inactive"])
+  status?: string;
 
-  @Type(() => Number)
+  @IsNotEmpty()
   @IsNumber()
   total: number;
 
+  @IsOptional()
   @IsUUID()
-  clientId: string;
+  clientId?: string;
+
+  @IsNotEmpty()
+  @IsUUID()
+  sellerId: string;
 }
