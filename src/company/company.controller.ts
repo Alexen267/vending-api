@@ -8,9 +8,11 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from "@nestjs/common";
 import { CompanyService } from "./company.service";
 import { CreateCompanyDto } from "./dto/create-company.dto";
+import { PaginationDto } from "src/common/dto/pagination.dto";
 
 @Controller("company")
 export class CompanyController {
@@ -18,8 +20,8 @@ export class CompanyController {
 
   // GET /company
   @Get()
-  findAll() {
-    return this.companyService.findAll();
+  findAll(@Query() paginatonDto: PaginationDto) {
+    return this.companyService.findAll(paginatonDto);
   }
 
   // GET /company/:id

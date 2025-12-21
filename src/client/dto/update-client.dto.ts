@@ -1,4 +1,5 @@
-import { IsInt, IsOptional, IsString } from 'class-validator';
+import { Type } from "class-transformer";
+import { IsInt, IsOptional, IsPositive, IsString } from "class-validator";
 
 export class UpdateClientDto {
   @IsString()
@@ -6,7 +7,9 @@ export class UpdateClientDto {
   name?: string;
 
   @IsInt()
+  @IsPositive()
   @IsOptional()
+  @Type(() => Number)
   age?: number;
 
   @IsString()

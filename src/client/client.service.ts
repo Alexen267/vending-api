@@ -4,6 +4,7 @@ import { CreateClientDto } from "./dto/create-client.dto";
 import { UpdateClientDto } from "./dto/update-client.dto";
 import { InjectRepository } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
+import { PaginationDto } from "src/common/dto/pagination.dto";
 
 export class ClientService {
   constructor(
@@ -11,11 +12,19 @@ export class ClientService {
     private readonly clientRepo: Repository<Client>,
   ) {}
 
-  async findAll() {
-    return await this.clientRepo
+  async findAll(paginationDto: PaginationDto) {
+    const [data, total] = await this.clientRepo
       .createQueryBuilder("client")
       .leftJoinAndSelect("client.sales", "sale")
-      .getMany();
+      .limit(paginationDto.limit)
+      .offset((paginationDto.page - 1) * paginationDto.limit)
+      .getManyAndCount();
+
+    return {
+      total,
+      data,
+      page: paginationDto.page,
+    };
   }
 
   async findOne(id: string) {

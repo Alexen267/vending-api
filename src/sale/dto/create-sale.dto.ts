@@ -4,6 +4,7 @@ import {
   IsNotEmpty,
   IsNumber,
   IsOptional,
+  IsPositive,
   IsString,
   IsUUID,
 } from "class-validator";
@@ -19,7 +20,9 @@ export class CreateSaleDto {
   status?: string;
 
   @IsNotEmpty()
+  @IsPositive()
   @IsNumber()
+  @Type(() => Number)
   total: number;
 
   @IsOptional()

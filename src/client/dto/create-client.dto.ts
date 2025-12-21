@@ -1,4 +1,5 @@
-import { IsInt, IsNotEmpty, IsString } from "class-validator";
+import { Type } from "class-transformer";
+import { IsInt, IsNotEmpty, IsPositive, IsString } from "class-validator";
 
 export class CreateClientDto {
   @IsNotEmpty()
@@ -7,6 +8,8 @@ export class CreateClientDto {
 
   @IsNotEmpty()
   @IsInt()
+  @IsPositive()
+  @Type(() => Number)
   age: number;
 
   @IsNotEmpty()

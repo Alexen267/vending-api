@@ -1,4 +1,11 @@
-import { IsNumber, IsOptional, IsString, IsUUID } from "class-validator";
+import { Type } from "class-transformer";
+import {
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+  IsUUID,
+} from "class-validator";
 
 export class UpdateSaleDto {
   @IsString()
@@ -10,7 +17,9 @@ export class UpdateSaleDto {
   status?: string;
 
   @IsNumber()
+  @IsPositive()
   @IsOptional()
+  @Type(() => Number)
   total?: number;
 
   @IsOptional()

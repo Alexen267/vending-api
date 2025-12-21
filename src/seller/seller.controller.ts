@@ -7,18 +7,20 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from "@nestjs/common";
 import { SellerService } from "./seller.service";
 import { CreateSellerDto } from "./dto/create-seller.dto";
 import { UpdateSellerDto } from "./dto/update-seller.dto";
+import { PaginationDto } from "src/common/dto/pagination.dto";
 
 @Controller("seller")
 export class SellerController {
   constructor(private readonly sellerService: SellerService) {}
 
   @Get()
-  findAll() {
-    return this.sellerService.findAll();
+  findAll(@Query() paginationDto: PaginationDto) {
+    return this.sellerService.findAll(paginationDto);
   }
 
   @Get(":id")
@@ -34,7 +36,7 @@ export class SellerController {
   @Patch(":id")
   update(
     @Param("id", new ParseUUIDPipe()) id: string,
-    @Body() seller: UpdateSellerDto
+    @Body() seller: UpdateSellerDto,
   ) {
     return this.sellerService.update(id, seller);
   }

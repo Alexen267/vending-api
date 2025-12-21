@@ -4,6 +4,7 @@ import { Company } from "./company.entity";
 import { CreateCompanyDto } from "./dto/create-company.dto";
 import { UpdateCompanyDto } from "./dto/update-company.dto";
 import { InjectRepository } from "@nestjs/typeorm";
+import { PaginationDto } from "src/common/dto/pagination.dto";
 
 @Injectable()
 export class CompanyService {
@@ -12,11 +13,19 @@ export class CompanyService {
     private readonly companyRepo: Repository<Company>,
   ) {}
 
-  async findAll() {
-    return await this.companyRepo
+  async findAll(paginationDto: PaginationDto) {
+    const [data, total] = await this.companyRepo
       .createQueryBuilder("company")
       .leftJoinAndSelect("company.sellers", "seller")
-      .getMany();
+      .offset((paginationDto.page - 1) * paginationDto.limit)
+      .limit(paginationDto.limit)
+      .getManyAndCount();
+
+    return {
+      data,
+      total,
+      page: paginationDto.page,
+    };
   }
 
   async findOne(id: string) {
