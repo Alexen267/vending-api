@@ -3,6 +3,7 @@ import { Seller } from "./seller.entity";
 import { CreateSellerDto } from "./dto/create-seller.dto";
 import { UpdateSellerDto } from "./dto/update-seller.dto";
 import { InjectRepository } from "@nestjs/typeorm";
+import { NotFoundException } from "@nestjs/common";
 
 export class SellerService {
   constructor(
@@ -18,11 +19,14 @@ export class SellerService {
   }
 
   async findOne(id: string) {
-    return await this.sellerRepo
+    const result = await this.sellerRepo
       .createQueryBuilder("seller")
       .leftJoinAndSelect("seller.sales", "sale")
-      .where("id = :id", { id })
+      .where("seller.id = :id", { id })
       .getOne();
+
+    if (!result) throw new NotFoundException();
+    return result;
   }
 
   async create(dto: CreateSellerDto) {
@@ -34,10 +38,14 @@ export class SellerService {
   }
 
   async update(id: string, dto: UpdateSellerDto) {
+    const result = await this.sellerRepo.findOneBy({ id });
+    if (!result) throw new NotFoundException();
     return await this.sellerRepo.update({ id }, { ...dto });
   }
 
   async delete(id: string) {
+    const result = await this.sellerRepo.findOneBy({ id });
+    if (!result) throw new NotFoundException();
     return await this.sellerRepo.delete({ id });
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { Repository } from "typeorm";
 import { Sale } from "./sale.entity";
 import { CreateSaleDto } from "./dto/create-sale.dto";
@@ -21,12 +21,15 @@ export class SaleService {
   }
 
   async findOne(id: string) {
-    return await this.saleRepo
+    const result = await this.saleRepo
       .createQueryBuilder("sale")
       .leftJoinAndSelect("sale.seller", "seller")
       .leftJoinAndSelect("sale.client", "client")
       .where("sale.id = :id", { id })
       .getOne();
+
+    if (!result) throw new NotFoundException();
+    return result;
   }
 
   async create(dto: CreateSaleDto) {
@@ -41,10 +44,14 @@ export class SaleService {
   }
 
   async update(id: string, dto: UpdateSaleDto) {
+    const result = await this.saleRepo.findOneBy({ id });
+    if (!result) throw new NotFoundException();
     return await this.saleRepo.update({ id }, { ...dto });
   }
 
   async delete(id: string) {
+    const result = await this.saleRepo.findOneBy({ id });
+    if (!result) throw new NotFoundException();
     return await this.saleRepo.delete({ id });
   }
 }

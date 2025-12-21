@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { DataSource, Repository } from "typeorm";
 import { Company } from "./company.entity";
 import { CreateCompanyDto } from "./dto/create-company.dto";
@@ -20,11 +20,14 @@ export class CompanyService {
   }
 
   async findOne(id: string) {
-    return await this.companyRepo
+    const result = await this.companyRepo
       .createQueryBuilder("company")
       .leftJoinAndSelect("company.sellers", "seller")
-      .where("id = :id", { id })
+      .where("company.id = :id", { id })
       .getOne();
+
+    if (!result) throw new NotFoundException();
+    return result;
   }
 
   async create(dto: CreateCompanyDto) {
@@ -33,10 +36,14 @@ export class CompanyService {
   }
 
   async update(id: string, dto: UpdateCompanyDto) {
+    const result = await this.companyRepo.findOneBy({ id });
+    if (!result) throw new NotFoundException();
     return await this.companyRepo.update({ id }, { ...dto });
   }
 
   async delete(id: string) {
+    const result = await this.companyRepo.findOneBy({ id });
+    if (!result) throw new NotFoundException();
     return await this.companyRepo.delete({ id });
   }
 }

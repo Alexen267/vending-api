@@ -15,5 +15,5 @@ export class UpdateSaleDto {
 
   @IsOptional()
   @IsUUID()
-  sellerId: string;
+  sellerId?: string;
 }
